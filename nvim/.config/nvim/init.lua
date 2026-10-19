@@ -118,6 +118,9 @@ require 'lazy-plugins'
 --  must run after lazy.setup so the theme plugins are on the runtimepath
 require('theme').setup()
 
+-- [[ Unity file types and editor socket ]]
+require('unity').setup()
+
 -- Enable autoread and set up checking triggers
 -- This allows neovim to detect changes in files made by other programs (like git, CLI tools)
 -- 'checktime' checks for these changes.
@@ -134,7 +137,32 @@ vim.api.nvim_create_autocmd({ 'FocusGained', 'BufEnter', 'CursorHold' }, {
   end,
 })
 
+-- a clangd that isn't running yet reads the new compile database when it starts
+local function restart_clangd()
+  if #vim.lsp.get_clients { name = 'clangd' } > 0 then
+    vim.cmd 'lsp restart clangd'
+  end
+end
+
 vim.api.nvim_create_user_command('ClangdFix', function()
+  -- clangd never reads a Makefile; bear records its real compile commands, -std included
+  if vim.fn.filereadable 'Makefile' == 1 and vim.fn.executable 'bear' == 1 then
+    vim.notify 'Running bear -- make -B...'
+    -- -B rebuilds up-to-date targets too, so bear sees every compile command
+    vim.system({ 'bear', '--', 'make', '-B' }, { text = true }, function(result)
+      vim.schedule(function()
+        if result.code ~= 0 then
+          vim.notify('make failed; compile_commands.json may miss files:\n' .. result.stderr, vim.log.levels.WARN)
+        end
+        if vim.fn.filereadable 'compile_commands.json' == 1 then
+          vim.notify 'Generated compile_commands.json'
+          restart_clangd()
+        end
+      end)
+    end)
+    return
+  end
+
   local scan = require 'plenary.scandir' -- Requires 'nvim-lua/plenary.nvim'
   local path = require 'plenary.path'
 
@@ -160,8 +188,8 @@ vim.api.nvim_create_user_command('ClangdFix', function()
   local file = path:new 'compile_flags.txt'
   file:write(table.concat(flags, '\n'), 'w')
 
-  print('Generated compile_flags.txt with ' .. #flags .. ' flags! Restarting LSP...')
-  vim.cmd 'LspRestart clangd'
+  print('Generated compile_flags.txt with ' .. #flags .. ' flags!')
+  restart_clangd()
 end, {})
 
 -- The line beneath this is called `modeline`. See `:help modeline`

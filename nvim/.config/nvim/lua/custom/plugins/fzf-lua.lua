@@ -254,11 +254,11 @@ return {
       },
     },
     files = {
-      fd_opts = '--color=never --type f --hidden --follow --exclude .git',
-      rg_opts = '--color=never --files --hidden --follow -g "!.git"',
+      fd_opts = "--color=never --type f --hidden --follow --exclude .git --exclude '*.meta'",
+      rg_opts = '--color=never --files --hidden --follow -g "!.git" -g "!*.meta"',
     },
     grep = {
-      rg_opts = '--column --line-number --no-heading --color=always --smart-case --hidden -g "!.git" -e',
+      rg_opts = '--column --line-number --no-heading --color=always --smart-case --hidden -g "!.git" -g "!*.meta" -e',
     },
   },
   config = function(_, opts)

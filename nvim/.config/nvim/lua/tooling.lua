@@ -73,7 +73,6 @@ M.formatters_by_ft = {
 }
 
 M.linters = {
-  'cpplint',
   'eslint_d',
   'golangci-lint',
   'hadolint',
@@ -84,8 +83,6 @@ M.linters = {
 }
 
 M.linters_by_ft = {
-  c = { 'cpplint' },
-  cpp = { 'cpplint' },
   javascript = { 'eslint_d' },
   typescript = { 'eslint_d' },
   javascriptreact = { 'eslint_d' },
@@ -159,6 +156,7 @@ M.treesitter = {
   'dockerfile',
   'doxygen',
   'go',
+  'hlsl',
   'html',
   'java',
   'javascript',
@@ -199,7 +197,7 @@ M.languages = {
   cpp = {
     lsp = { 'clangd' },
     format = { 'clang-format' },
-    lint = { 'cpplint' },
+    lint = { 'clang-tidy' },
     dap = { 'codelldb' },
     workflow = { 'cmake' },
   },

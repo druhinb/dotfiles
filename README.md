@@ -1,6 +1,6 @@
 # Dotfiles
 
-This is my terminal setup. It's tuned for macOS with Homebrew, and Debian/Ubuntu mostly works too, though I test that path far less often. tmux holds everything together as a window manager, Neovim is where I write code, and Claude Code lives in its own pane beside it. I like keeping the editor and the agent as separate processes that watch the same files, so a change from either side shows up in the other without any plugin gluing them together.
+This is my terminal setup. It's tuned for macOS with Homebrew, and Linux works too (Debian/Ubuntu, Fedora/RHEL/Rocky/Alma, Arch, and openSUSE), though I test that path far less often. tmux holds everything together as a window manager, Neovim is where I write code, and Claude Code lives in its own pane beside it. I like keeping the editor and the agent as separate processes that watch the same files, so a change from either side shows up in the other without any plugin gluing them together.
 
 ## Installing it
 
@@ -13,17 +13,18 @@ Read the script before you run it. It touches your shell config and your home di
 
 The dry run shows you what would change. The real run installs command-line tools, backs up anything it's about to overwrite, lays down the symlinks, installs shell and tmux and Neovim plugins, pulls in the full Neovim tooling inventory, and may switch your login shell to zsh. Pass `--skip-neovim-tools` if you don't want it grabbing every Mason tool and Tree-sitter parser on a fresh machine.
 
-### On a Google Cloud VM
+### On Linux
 
-Pick an Ubuntu 24.04 or Debian 13 image. Older images run the shell fine, but the Tree-sitter CLI that Mason installs needs glibc 2.39, so parser builds fail on Debian 12 and Ubuntu 22.04. Both x86_64 and Arm machine types work. SSH in and run:
+Install git with whatever the machine uses (`sudo apt-get install -y git`, `sudo dnf install -y git`, `sudo pacman -S git`, `sudo zypper install git`), then:
 
 ```bash
-sudo apt-get update && sudo apt-get install -y git
 git clone https://github.com/druhinb/dotfiles.git ~/dotfiles
 ~/dotfiles/setup.sh
 ```
 
-apt covers the basics. Neovim, fnm, starship, atuin, stylua, yazi, and eza come from their upstream release binaries in `~/.local`, because the distro packages are either missing or too old. If the VM uses OS Login, `chsh` can't change your shell; the script warns, and appending `exec zsh` to `~/.bashrc` does the same job. Reconnect afterwards so the new shell and PATH take effect.
+The script finds apt, dnf, yum, pacman, or zypper and uses it for the basics: zsh, tmux, Vim, git, a compiler, and so on. On Arch that means a `pacman -Syu`, since Arch doesn't support installing against a refreshed database without upgrading. Anything the distro doesn't have or ships too old (ripgrep, fd, bat, fzf, zoxide, eza, lazygit, Neovim, fnm, starship, atuin, stylua, yazi) comes from upstream release binaries in `~/.local`, so plain RHEL works without EPEL. If the stock Neovim build won't run on an older glibc, like RHEL 8's, the script switches to the `neovim/neovim-releases` build. Both x86_64 and Arm work.
+
+The shell runs fine on older distros, but the Tree-sitter CLI that Mason installs needs glibc 2.39, so parser builds fail on Debian 12, Ubuntu 22.04, and RHEL 9 and older. If the account uses OS Login (common on Google Cloud VMs), `chsh` can't change your shell; the script warns, and appending `exec zsh` to `~/.bashrc` does the same job. Reconnect afterwards so the new shell and PATH take effect.
 
 Anything specific to one machine, like a work-only PATH entry or a local API key, goes in `~/.zshrc.local`. That file is never tracked, so it's the right place for things that shouldn't leave this laptop.
 
@@ -33,7 +34,7 @@ The rule across this whole repo is simple: edit the file here, not the symlink i
 
 Package installation, symlinking, Oh My Zsh plugins, and the TPM bootstrap all live in `setup.sh`. Once tmux is running, TPM takes over managing plugins under `~/.tmux/plugins`, and lazy.nvim does the same job for Neovim, with `lazy-lock.json` pinning versions so an update doesn't silently break something. `nvim/.config/nvim/lua/tooling.lua` is where every Mason package, formatter, linter, debugger, and Tree-sitter parser is declared. If a language feels half-configured, that file is where to look first.
 
-Agent tooling is its own small ecosystem here. `agents/skills/` holds the skills I wrote and want available everywhere, and `setup.sh` links them into Claude Code, Codex, and OpenCode without stepping on Codex's own bundled skills. `codex/.codex/` carries Codex-specific guidance and a handful of subagent profiles (plan, review, debug, docs, test-writer, commit), and its `config.toml` sets sane multi-agent defaults without overriding whatever deCLAWd already manages for auth and sandboxing. `opencode/` mirrors that setup for OpenCode: global config, the same family of custom agents, and commands like `/review-diff`, `/commit`, and `/tdd`. A repo-root `opencode.json` adds a `/validate` command scoped just to this repo. For every agent and command with a source under `.claude/` — the ship trio, the verifier agent, and the `/ship-slice`, `/review-diff`, `/commit`, and `/tdd` commands — Claude Code is canonical: `sync-agents.sh` generates the matching Codex `.toml` and OpenCode `.md` definitions from `.claude/`, and `setup.sh` runs it before linking, so I edit the Claude sources and let the other clients follow. `./sync-agents.sh --check` flags any drift without writing. `.claude/` also carries a global `CLAUDE.md` of engineering principles (linked to `~/.claude/CLAUDE.md`) and hooks that auto-format edited files, feed lint diagnostics straight back to the agent, block edits that would land on a symlink instead of its source, and brief each new session on repository state.
+Agent tooling is its own small ecosystem here. `agents/skills/` holds the skills I wrote and want available everywhere, and `setup.sh` links them into Claude Code, Codex, and OpenCode without stepping on Codex's own bundled skills. `codex/.codex/` carries Codex-specific guidance and a handful of subagent profiles (plan, review, debug, docs, test-writer, commit), and its `config.toml` sets multi-agent defaults without overriding whatever deCLAWd already manages for auth and sandboxing. `opencode/` mirrors that setup for OpenCode: global config, the same family of custom agents, and commands like `/review-diff`, `/commit`, and `/tdd`. A repo-root `opencode.json` adds a `/validate` command scoped just to this repo. For every agent and command with a source under `.claude/` (the ship trio, the verifier agent, and the `/ship-slice`, `/review-diff`, `/commit`, and `/tdd` commands), Claude Code is canonical: `sync-agents.sh` generates the matching Codex `.toml` and OpenCode `.md` definitions from `.claude/`, and `setup.sh` runs it before linking, so I edit the Claude sources and let the other clients follow. `./sync-agents.sh --check` flags any drift without writing. `.claude/` also carries a global `CLAUDE.md` of engineering principles (linked to `~/.claude/CLAUDE.md`) and hooks that auto-format edited files, feed lint diagnostics straight back to the agent, block edits that would land on a symlink instead of its source, and brief each new session on repository state.
 
 ## Language tooling
 
@@ -41,7 +42,7 @@ Each language gets a full toolchain:
 
 - Python: basedpyright, Ruff, debugpy, pytest through neotest
 - TypeScript, JavaScript, React: vtsls, prettierd, eslint_d, js-debug, Jest, Vitest
-- C and C++: clangd, clang-format, cpplint, codelldb, CMake
+- C and C++: clangd (with clang-tidy), clang-format, codelldb, CMake
 - Rust: rust-analyzer, rustfmt, clippy, codelldb, cargo through neotest
 - Go: gopls, goimports, gofumpt, golangci-lint, Delve
 - Java: jdtls, google-java-format, the Java debug and test bundles

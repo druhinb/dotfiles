@@ -12,6 +12,7 @@ lua/search.lua                   built-in search and quickfix fallbacks
 lua/theme.lua                    persisted colorscheme selection and picker
 lua/format_hunks.lua             git-hunk-scoped formatting used by format on save
 lua/env.lua                      host facts plugin specs branch on (SSH detection)
+lua/unity.lua                    Unity file types and the editor-package server socket
 lua/kickstart/plugins/           core LSP, completion, format, lint, DAP, treesitter, UI specs
 lua/custom/plugins/              auto-imported personal and language-bundle specs
 ```
@@ -72,6 +73,7 @@ The first-class bundles are Python, TypeScript/JavaScript/React, C/C++, Rust, Go
 - C/C++ owns clangd extensions and CMake commands.
 - Java owns jdtls startup, Java debug/test bundles, and Java-specific actions.
 - C# owns Roslyn; shared DAP and neotest provide .NET debugging/testing.
+- Unity support lives in `lua/unity.lua`, set up from `init.lua` because file detection and the server socket must exist before any buffer opens. Neovim started inside a Unity project (an ancestor holds `ProjectSettings/ProjectVersion.txt`) listens on `/tmp/nvimsocket`, the path the `com.walcht.ide.neovim` Unity package hardcodes; the first such instance owns it. That package generates the SDK-style `.sln`/`.csproj` files Roslyn loads. Editor-serialized assets (`.unity`, `.prefab`, `.meta`, ...) get the `unityyaml` filetype so yamlls, yamllint, and prettier never touch them, and fzf-lua hides `.meta` files. Unity debugging is not configured: the vstuc adapter's license limits it to Microsoft products.
 - `lua/custom/plugins/neotest.lua` defines the common test mappings and adapter setup.
 
 ## Focused checks

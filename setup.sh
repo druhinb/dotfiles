@@ -15,8 +15,8 @@ Usage: ./setup.sh [--dry-run] [--link-only] [--skip-neovim-tools]
 Installs tools used by this dotfiles repo on Linux or macOS, links configs
 into place, installs shell/tmux/Vim/Neovim plugins, and switches the default
 shell to zsh. macOS setup assumes Homebrew is already installed. Linux setup
-uses apt plus upstream release binaries in ~/.local for tools the distro lacks
-or ships too old.
+uses apt, dnf, yum, pacman, or zypper plus upstream release binaries in
+~/.local for tools the distro lacks or ships too old.
 
 Options:
   --dry-run            Print actions without changing files.
@@ -99,32 +99,78 @@ sudo_run() {
 	fi
 }
 
-apt_install() {
-	sudo_run env DEBIAN_FRONTEND=noninteractive apt-get install -y "$@"
+linux_package_manager() {
+	local manager
+	for manager in apt-get dnf yum pacman zypper; do
+		if have "$manager"; then
+			printf '%s\n' "$manager"
+			return
+		fi
+	done
+	return 1
 }
 
-install_apt_packages() {
-	if ! have apt-get; then
-		warn "apt-get not found; skipping distro package installation."
+LINUX_CORE_PACKAGES=(zsh tmux vim git curl wget unzip cmake jq)
+
+install_linux_packages() {
+	local manager
+	if ! manager="$(linux_package_manager)"; then
+		warn "No apt-get, dnf, yum, pacman, or zypper found; skipping distro package installation."
 		return
 	fi
 
-	log "Installing distro packages"
-	sudo_run apt-get update
-	apt_install \
-		zsh tmux vim fzf ripgrep fd-find bat zoxide \
-		git curl wget unzip build-essential cmake jq shellcheck python3-venv
+	# Extras install one at a time because availability varies by release and
+	# enabled repositories (RHEL lacks most of them without EPEL). Release
+	# binaries in ~/.local cover whichever ones fail.
+	local refresh install base extras
+	case "$manager" in
+	apt-get)
+		refresh=(apt-get update)
+		install=(env DEBIAN_FRONTEND=noninteractive apt-get install -y)
+		base=(build-essential python3-venv)
+		extras=(fzf ripgrep fd-find bat zoxide eza lazygit shellcheck shfmt)
+		;;
+	dnf | yum)
+		refresh=("$manager" makecache)
+		install=("$manager" install -y)
+		base=(gcc gcc-c++ make tar gzip findutils python3)
+		extras=(util-linux-user fzf ripgrep fd-find bat zoxide ShellCheck shfmt)
+		;;
+	pacman)
+		# Arch does not support installing against a refreshed database without upgrading.
+		refresh=(pacman -Syu --noconfirm)
+		install=(pacman -S --needed --noconfirm)
+		base=(base-devel python)
+		extras=(fzf ripgrep fd bat zoxide eza lazygit shellcheck shfmt)
+		;;
+	zypper)
+		refresh=(zypper --non-interactive refresh)
+		install=(zypper --non-interactive install)
+		base=(gcc gcc-c++ make tar gzip findutils python3)
+		extras=(fzf ripgrep fd bat zoxide eza lazygit ShellCheck shfmt)
+		;;
+	esac
 
-	# Package names and availability vary across supported Linux releases.
-	# Keep these conveniences best-effort instead of blocking the bootstrap.
-	local package
-	for package in eza lazygit shfmt; do
-		have "$package" || apt_install "$package" || warn "apt-get install $package failed; continuing."
+	# Core package names match their commands. Skipping present ones keeps dnf
+	# from rejecting curl where curl-minimal already provides the binary.
+	local package missing=()
+	for package in "${LINUX_CORE_PACKAGES[@]}"; do
+		have "$package" || missing+=("$package")
+	done
+
+	log "Installing distro packages with $manager"
+	sudo_run "${refresh[@]}" || warn "$manager refresh failed; continuing."
+	sudo_run "${install[@]}" "${missing[@]}" "${base[@]}" ||
+		warn "$manager could not install the core packages; continuing."
+
+	for package in "${extras[@]}"; do
+		sudo_run "${install[@]}" "$package" || warn "$manager install $package failed; continuing."
 	done
 }
 
 # repo, x86_64 asset, aarch64 asset, then the binaries to copy out of it.
 # Static musl builds where upstream ships them, so older distro glibc still works.
+# {version} expands to the latest release tag without its leading v.
 LINUX_RELEASE_BINARIES=(
 	"Schniz/fnm fnm-linux.zip fnm-arm64.zip fnm"
 	"starship/starship starship-x86_64-unknown-linux-musl.tar.gz starship-aarch64-unknown-linux-musl.tar.gz starship"
@@ -132,10 +178,24 @@ LINUX_RELEASE_BINARIES=(
 	"JohnnyMorganz/StyLua stylua-linux-x86_64-musl.zip stylua-linux-aarch64-musl.zip stylua"
 	"sxyazi/yazi yazi-x86_64-unknown-linux-musl.zip yazi-aarch64-unknown-linux-musl.zip yazi ya"
 	"eza-community/eza eza_x86_64-unknown-linux-musl.tar.gz eza_aarch64-unknown-linux-gnu.tar.gz eza"
+	"BurntSushi/ripgrep ripgrep-{version}-x86_64-unknown-linux-musl.tar.gz ripgrep-{version}-aarch64-unknown-linux-musl.tar.gz rg"
+	"sharkdp/fd fd-v{version}-x86_64-unknown-linux-musl.tar.gz fd-v{version}-aarch64-unknown-linux-musl.tar.gz fd"
+	"sharkdp/bat bat-v{version}-x86_64-unknown-linux-musl.tar.gz bat-v{version}-aarch64-unknown-linux-musl.tar.gz bat"
+	"junegunn/fzf fzf-{version}-linux_amd64.tar.gz fzf-{version}-linux_arm64.tar.gz fzf"
+	"ajeetdsouza/zoxide zoxide-{version}-x86_64-unknown-linux-musl.tar.gz zoxide-{version}-aarch64-unknown-linux-musl.tar.gz zoxide"
+	"jesseduffield/lazygit lazygit_{version}_linux_x86_64.tar.gz lazygit_{version}_linux_arm64.tar.gz lazygit"
 )
 
 release_url() {
 	printf 'https://github.com/%s/releases/latest/download/%s\n' "$1" "$2"
+}
+
+# Follows the /releases/latest redirect to its tag, which avoids the API rate limit.
+latest_release_version() {
+	local tag_url
+	tag_url="$(curl -fsSL --retry 3 -o /dev/null -w '%{url_effective}' "https://github.com/$1/releases/latest")" || return
+	tag_url="${tag_url##*/}"
+	printf '%s\n' "${tag_url#v}"
 }
 
 extract_release_archive() {
@@ -154,8 +214,15 @@ extract_release_archive() {
 # Subshell bodies so the EXIT trap removes the scratch directory on every path.
 # workdir stays global to the subshell: bash 3.2 drops locals before the trap runs.
 install_release_binaries_from() (
-	url="$1"
-	shift
+	repo="$1"
+	asset="$2"
+	shift 2
+
+	if [[ "$asset" == *"{version}"* ]]; then
+		version="$(latest_release_version "$repo")" || exit
+		asset="${asset//"{version}"/$version}"
+	fi
+	url="$(release_url "$repo" "$asset")"
 
 	workdir="$(mktemp -d)" || exit
 	trap 'rm -rf -- "$workdir"' EXIT
@@ -212,10 +279,14 @@ install_linux_release_tools() {
 	prepend_path "$HOME/.local/bin"
 	log "Installing release binaries into ~/.local"
 
-	if ! have_current_neovim; then
-		run install_neovim_release_from "$(release_url neovim/neovim "nvim-linux-$nvim_arch.tar.gz")" ||
-			warn "Neovim release install failed; continuing."
-	fi
+	# neovim-releases rebuilds each release against an older glibc for hosts like RHEL 8.
+	local nvim_repo
+	for nvim_repo in neovim/neovim neovim/neovim-releases; do
+		have_current_neovim && break
+		run install_neovim_release_from "$(release_url "$nvim_repo" "nvim-linux-$nvim_arch.tar.gz")" ||
+			warn "$nvim_repo release install failed; continuing."
+		hash -r
+	done
 
 	local entry fields asset binary missing
 	for entry in "${LINUX_RELEASE_BINARIES[@]}"; do
@@ -232,7 +303,7 @@ install_linux_release_tools() {
 		else
 			asset="${fields[2]}"
 		fi
-		run install_release_binaries_from "$(release_url "${fields[0]}" "$asset")" "${fields[@]:3}" ||
+		run install_release_binaries_from "${fields[0]}" "$asset" "${fields[@]:3}" ||
 			warn "${fields[0]} release install failed; continuing."
 	done
 
@@ -296,7 +367,7 @@ install_system_packages() {
 		install_brew_packages
 		;;
 	Linux)
-		install_apt_packages
+		install_linux_packages
 		install_linux_release_tools
 		;;
 	*)

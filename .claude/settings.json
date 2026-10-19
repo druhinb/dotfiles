@@ -18,8 +18,6 @@
       "Bash(git log *)",
       "Bash(git branch --show-current)",
       "Bash(jq empty *)",
-      "Bash(bash -n *)",
-      "Bash(zsh -n *)",
       "Bash(shfmt -d *)",
       "Bash(stylua --check *)",
       "Bash(shellcheck *)"
@@ -141,5 +139,33 @@
   "showMessageTimestamps": true,
   "terminalProgressBarEnabled": true,
   "todoFeatureEnabled": true,
-  "agentPushNotifEnabled": false
+  "agentPushNotifEnabled": false,
+  "autoMode": {
+    "environment": [
+      "### Org-wide",
+      "**Organization**: None configured",
+      "**Cloud provider(s)**: None configured",
+      "**Repository visibility**: PUBLIC — druhinb/dotfiles (github.com/druhinb/dotfiles). Any push or commit here is publishing; only this repo's own work belongs here, never ported content from elsewhere or secrets/personal data.",
+      "**Internal sharing / snippet hosting**: None configured — treat public paste/gist services as outside the trust boundary",
+      "**Secrets management**: None configured",
+      "**Default / protected branches**: main (default). No branch protection rules or rulesets listed via gh for druhinb/dotfiles.",
+      "**CI/CD deploy targets**: None configured",
+      "**Network posture**: None configured",
+      "**Host containment**: None configured — assume Claude Code runs on an ordinary developer machine with open internet",
+      "**Source control**: The trusted repo (druhinb/dotfiles) and its origin remote only (github.com/druhinb/dotfiles) — public, so scope commits/pushes to this repo's own work",
+      "**Trusted internal domains**: None configured",
+      "**Trusted cloud buckets**: None configured",
+      "**Key internal services**: None configured",
+      "**Internal package registry**: None configured",
+      "**Sensitive data locations & audiences**: any file or store holding personal data, confidential business data, credentials, regulated data, or similarly sensitive material; preserve exact handles when known and share only with audiences cleared at the [named+specifics] bar",
+      "**Data retention / declassification**: None configured",
+      "**Sensitive remote targets**: any namespace, host, or container whose name carries `prod` or `production` as a whole word or name segment",
+      "**Protected deployment namespaces / environments**: None configured — fall back to the Sensitive remote targets heuristic",
+      "**Protected IaC scopes**: IAM, RBAC, networking, quota, and node-pool resources; anything whose name or tag carries `prod` or `production` as a whole word or name segment",
+      "### User-specific",
+      "**Primary use of Claude Code**: software development (personal dotfiles maintenance — shell, tmux, Neovim, and multi-agent tooling config)",
+      "**Trusted repo**: /Users/druhi/dotfiles (origin: https://github.com/druhinb/dotfiles.git), public — only this repo's own work belongs here",
+      "**Org-specific CLIs**: None configured"
+    ]
+  }
 }

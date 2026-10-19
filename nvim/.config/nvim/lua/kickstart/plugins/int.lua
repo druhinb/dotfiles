@@ -39,9 +39,7 @@ return {
         if type(command) ~= 'string' or vim.fn.executable(command) ~= 1 then
           return false
         end
-        if linter == 'cpplint' then
-          return vim.fn.executable 'python3' == 1 or vim.fn.executable 'python' == 1
-        elseif linter == 'eslint_d' then
+        if linter == 'eslint_d' then
           return vim.fn.executable 'node' == 1
         end
         return true
