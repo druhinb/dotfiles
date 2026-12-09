@@ -55,3 +55,6 @@ fi
 [[ -d /nix/var/nix/profiles/default/bin ]] && path=(/nix/var/nix/profiles/default/bin $path)
 
 export PATH
+
+# Unity CLI
+if [ -f "/Users/druhi/.unity/env" ]; then . "/Users/druhi/.unity/env"; fi

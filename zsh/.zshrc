@@ -182,3 +182,4 @@ if [ -f '/Users/druhi/google-cloud-sdk/path.zsh.inc' ]; then . '/Users/druhi/goo
 # The next line enables shell command completion for gcloud.
 if [ -f '/Users/druhi/google-cloud-sdk/completion.zsh.inc' ]; then . '/Users/druhi/google-cloud-sdk/completion.zsh.inc'; fi
 export PATH="$HOME/.local/bin:$PATH"
+export PATH="$HOME/dev/flutter/bin:$PATH"

@@ -116,12 +116,23 @@
     "clangd-lsp@claude-plugins-official": true,
     "rust-analyzer-lsp@claude-plugins-official": true,
     "lua-lsp@claude-plugins-official": true,
-    "typescript-lsp@claude-plugins-official": true
+    "typescript-lsp@claude-plugins-official": true,
+    "gopls-lsp@claude-plugins-official": true
   },
   "spinnerTipsEnabled": false,
   "modelSettings": {
     "claude-opus-5-5": {
-      "effortLevel": "high"
+      "effortLevel": "high",
+      "autoCompactWindow": "auto"
+    },
+    "claude-fable-5-2": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-sonnet-5-5": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-haiku-5-5": {
+      "autoCompactWindow": "auto"
     }
   },
   "autoCompactWindow": 500000,
@@ -167,5 +178,6 @@
       "**Trusted repo**: /Users/druhi/dotfiles (origin: https://github.com/druhinb/dotfiles.git), public — only this repo's own work belongs here",
       "**Org-specific CLIs**: None configured"
     ]
-  }
+  },
+  "advisorModel": "fable"
 }

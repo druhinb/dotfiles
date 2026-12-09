@@ -56,7 +56,23 @@ These are defects, not style preferences:
 - No commit body unless the change has genuinely unrelated parts. No co-author or generation footers.
 - Preserve pre-existing uncommitted changes; they are someone's work in progress, not noise.
 - Leave no debug artifacts behind: no stray print statements, commented-out blocks, or scratch files in the tree.
-- Never mention CLAUDE.md, prompts, or AI assistance in code, comments, docs, or commit messages.
+- Never mention CLAUDE.md, prompts, or AI assistance in code, comments, docs, commit messages, or PR bodies.
+
+## Pull requests
+
+The reviewer reads the PR body with the diff open. The body carries what the diff cannot show: the problem, why this approach, and what deserves scrutiny. Most PRs need two to five sentences and fit on one screen without scrolling.
+
+- Title follows the commit subject rules. For a single-commit PR, reuse the commit message.
+- Open with the problem and its user-visible impact, then the fix in a sentence or two. After the first line the reviewer should know why the PR exists.
+- Explain only what the diff can't: why this approach, the alternative tried and dropped, the upstream constraint. If the diff already says it, leave it out.
+- Never restate the diff as prose or a per-file changelog ("Updated `foo.ts` to ..."). The files tab already shows it.
+- Testing is one line naming what ran and what it proved. No unchecked checklists, no "should work".
+- Name risk, breaking changes, migrations, and deliberate scope cuts when they exist. Omit the section when they don't.
+- Link the issue (`Fixes #123`) and prior discussion instead of re-explaining them.
+- No headings unless the body has distinct parts. No "Summary"/"Overview"/"Changes" boilerplate, emoji, bold for emphasis, closing recap, or generation footer.
+- Fill the repository's PR template when one exists, tersely, in its order.
+- The banned words and rhetorical-structure rules from Comments apply to PR prose too.
+- A body that resists being short means the PR does too much; split it.
 
 ## Working as an agent
 
