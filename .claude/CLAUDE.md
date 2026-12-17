@@ -73,6 +73,8 @@ The reviewer reads the PR body with the diff open. The body carries what the dif
 - Fill the repository's PR template when one exists, tersely, in its order.
 - The banned words and rhetorical-structure rules from Comments apply to PR prose too.
 - A body that resists being short means the PR does too much; split it.
+- Before opening a PR, or pushing new code to an open one, run `/pre-pr`: one fresh-context adversarial review of the code the reviewer has not seen. A rebase with unchanged patches needs the checks, not a review. A lighter workflow may skip ship-slice's loop, never this step. A reviewer's findings are a sample of what that pass should have caught; when they land, add the missed class to `ship-critic`.
+- Open dependent PRs as a GitHub stack with `gh stack` (the `github/gh-stack` extension): `gh stack init <bottom> ... <top>` then `gh stack submit` for new branches, or `gh stack link <PR> <PR> ...` (bottom to top) to stack PRs that already exist. A plain PR whose base is another feature branch is not a stack.
 
 ## Working as an agent
 

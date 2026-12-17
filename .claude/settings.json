@@ -133,9 +133,28 @@
     },
     "claude-haiku-5-5": {
       "autoCompactWindow": "auto"
+    },
+    "claude-fable-5-1": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-sonnet-5": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-opus-5": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-fable-5": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-opus-4-8": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-opus-4-7": {
+      "autoCompactWindow": "auto"
     }
   },
   "autoCompactWindow": 500000,
+  "advisorModel": "fable",
   "awaySummaryEnabled": true,
   "showClearContextOnPlanAccept": true,
   "tui": "fullscreen",
@@ -178,6 +197,5 @@
       "**Trusted repo**: /Users/druhi/dotfiles (origin: https://github.com/druhinb/dotfiles.git), public — only this repo's own work belongs here",
       "**Org-specific CLIs**: None configured"
     ]
-  },
-  "advisorModel": "fable"
+  }
 }

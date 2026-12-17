@@ -40,4 +40,4 @@ If the same blocker survives two consecutive rounds, stop early and surface it t
 On PASS, spawn the `verifier` agent with the rubric's machine-checkable gates and the builder's key claims. If it returns `VERDICT: REFUTED`, treat each refuted item as a blocker and return to Phase 4 (it counts toward the 3-round budget).
 
 ### Phase 6: Report
-Summarize: what was built, rubric pass rate, the verifier's verdict, any remaining major/minor findings, and the commands to validate manually. Nothing is committed or staged; that remains the user's call.
+Summarize: what was built, rubric pass rate, the verifier's verdict, any remaining major/minor findings, and the commands to validate manually. Nothing is committed or staged; that remains the user's call. Before a PR is opened for the slice, run `/pre-pr` on the branch: the critique here saw one slice against its own rubric, and the PR reviewer sees the whole branch.
